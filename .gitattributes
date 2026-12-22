@@ -1,0 +1,2 @@
+# Keep the dataset byte-identical to the UCI download (no CRLF conversion on Windows)
+*.csv -text

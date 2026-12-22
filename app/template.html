@@ -1,79 +1,200 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>EduPredict risk checker</title>
-<meta name="claude:search" content="A phone app that estimates whether a secondary school student is at risk of failing, and shows why. Enter a student's details, see a risk index against an alert line, the SHAP reasons behind it and points to discuss, save students to a list, and read the model results. Deep green header with a scale. Also: early warning system, student performance predictor, explainable machine learning demo.">
+<meta name="claude:search" content="An app that estimates whether a secondary school student is at risk of failing, and explains why. Enter a student's details to see a risk gauge against an alert line, the SHAP reasons behind the result and points to discuss. Save students to a list, read the tested model results, and learn about the project and the UCI dataset. Also: early warning system, student performance predictor, explainable machine learning demo.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1614);--ink:light-dark(#10201c,#e9f1ee);--soft:light-dark(#50625d,#a3b5af);--line:light-dark(#d5dfdb,#2a3b36);--fill:light-dark(#eef4f1,#172622);--brand:#00463c;--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#0c1614);--up:light-dark(#e2523b,#ff7f6b);--down:light-dark(#0b8571,#2fae97)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f5,#0a1311);--card:light-dark(#fff,#111d1a);--ink:light-dark(#10201c,#e9f1ee);--soft:light-dark(#5a6b66,#9fb1ab);--line:light-dark(#e1e8e5,#23332f);--fill:light-dark(#eef3f1,#182723);
+--brand:#00463c;--brand2:#0b8571;--lime:#e6f5c8;--accent:#ff6f59;--up:light-dark(#d9452e,#ff7f6b);--down:light-dark(#0b8571,#2fae97);--warn:light-dark(#b7791f,#f2c14e);
+--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#0a1311);--g1:#2fae97;--g2:#f2c14e;--g3:#ff8a5b;--g4:#e2523b;
+--shadow:0 1px 2px rgb(16 32 28/.05),0 8px 28px rgb(16 32 28/.07);--r:18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-padding-top:110px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:76px}
-button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
-h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;letter-spacing:-.01em}h3{font-size:16px}
-.wrap{max-width:760px;margin:auto;padding-inline:18px}.soft{color:var(--soft);font-size:14px}
-.band{background:var(--brand);color:#e6f5c8}.band .soft{color:#b9d3c4}
-.band .wrap{padding-block:18px 20px}
-#verdict{position:sticky;top:0;z-index:3}#verdict .wrap{display:grid;gap:12px}
-.top{display:flex;justify-content:space-between;align-items:end;gap:12px}.top b{font-size:44px;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.scale{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#2a7566 50%,#ff6f59 50%)}
-.scale i{position:absolute;top:-6px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #00463c;transition:left .25s}
-.ends{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;color:#b9d3c4}.ends :last-child{text-align:right}
-section{padding-block:24px;border-bottom:1px solid var(--line);display:grid;gap:14px}section:last-child{border:0}
-.seg{display:flex;background:var(--fill);border-radius:10px;padding:3px}
-.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:42px;padding:4px 6px;font-size:15px;line-height:1.15}
-.seg button[aria-pressed=true]{background:var(--act);color:var(--onact);font-weight:600}
-.why{display:grid;gap:12px}.why div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
-.why span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--soft)}
-.bar{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--c);width:var(--w);min-width:3px}
-.f{display:grid;gap:6px}.f>label,.f>span{font-size:15px}.f.row{grid-template-columns:minmax(0,1fr) minmax(130px,46%);align-items:center;gap:12px}
-select,input[type=text]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
-.step{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;background:var(--fill);border-radius:10px}
-.step button{border:0;background:none;min-height:46px;font-size:22px}.step output{font-weight:600;font-variant-numeric:tabular-nums}
-details{border-bottom:1px solid var(--line)}summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px;cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg)}
-details>div{display:grid;gap:16px;padding-bottom:22px}
-.main{border:0;background:var(--act);color:var(--onact);border-radius:12px;min-height:50px;padding:0 20px;font-weight:600}.plain{border:1px solid var(--line);background:none;border-radius:12px;min-height:46px;padding:0 16px}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.025em}h2{font-size:19px;line-height:1.25;letter-spacing:-.01em}h3{font-size:16px}
+a{color:var(--brand2)}.soft{color:var(--soft);font-size:14px}.up{color:var(--up)}.down{color:var(--down)}
+.wrap{max-width:1180px;margin:auto;padding-inline:20px}
+/* app bar */
+.appbar{position:sticky;top:0;z-index:6;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.appbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.logo i{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;box-shadow:0 4px 12px rgb(0 70 60/.3)}
+.logo svg{width:20px;height:20px;fill:none;stroke:var(--lime);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.logo small{display:block;font-size:12px;font-weight:500;color:var(--soft);letter-spacing:0;margin-top:-3px}
+.topnav{display:flex;gap:4px}.topnav a{padding:8px 16px;border-radius:11px;color:var(--soft);text-decoration:none;font-weight:500}.topnav a:hover{color:var(--ink);background:var(--fill)}.topnav a[aria-current=page]{background:var(--act);color:var(--onact);font-weight:600}
+/* hero */
+.hero{background:radial-gradient(900px 380px at 85% -20%,#0b8571 0,transparent 65%),linear-gradient(135deg,#00463c,#002a24);color:#fff}
+.hero .wrap{padding-block:36px 64px;display:grid;gap:14px}.hero p{color:#cfe5da;max-width:680px}.hero .soft{color:#b9d3c4}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.steps span{background:rgb(255 255 255/.08);border:1px solid rgb(255 255 255/.16);border-radius:999px;padding:6px 14px;font-size:14px}.steps b{color:var(--lime);margin-right:6px}
+.content{margin-top:-36px;padding-bottom:40px}
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px;display:grid;gap:14px;align-content:start}
+.ch{display:flex;align-items:center;gap:12px}.num{width:30px;height:30px;border-radius:50%;background:var(--act);color:var(--onact);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.hint{background:var(--fill);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--soft)}
+.pill{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--fill)}
+.lo{--c:var(--down)}.watch{--c:var(--warn)}.mid{--c:var(--g3)}.hi{--c:var(--up)}
+.pill.lo,.pill.watch,.pill.mid,.pill.hi{background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+/* check page */
+.check{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:20px;align-items:start}
+.col{display:grid;gap:20px}.side{position:sticky;top:84px}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;min-height:42px;padding:6px 8px;font-size:15px;line-height:1.2;color:var(--soft)}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.seg.big button{display:grid;gap:2px;padding:10px;text-align:left}.seg.big b{font-size:15px}.seg.big small{font-size:13px;color:var(--soft);font-weight:400}
+.seg.big button[aria-pressed=true]{outline:2px solid var(--brand2);outline-offset:-2px}
+.result{text-align:center;justify-items:center;gap:10px}.rhead{display:flex;justify-content:space-between;align-items:center;width:100%}
+.gauge{position:relative;width:100%;max-width:330px}.gauge svg{display:block;width:100%;overflow:visible}
+.gtrack{fill:none;stroke:var(--fill);stroke-width:18}.gseg{fill:none;stroke-width:18}
+#needle line{stroke:var(--ink);stroke-width:4;stroke-linecap:round}#needle circle{fill:var(--ink)}#needle{transform-origin:100px 100px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.gauge text{font-size:9px;fill:var(--soft)}.gauge .tick{stroke:var(--ink);stroke-width:2}
+.gnum{display:grid;justify-items:center;margin-top:-2px}.gnum b{font-size:46px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.gnum span{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+.say{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-top:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.dvs{display:grid;gap:14px}.dvl{display:flex;justify-content:space-between;gap:10px;font-size:14.5px}.dvl span:last-child{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.track{position:relative;height:10px;background:var(--fill);border-radius:5px;margin-top:5px}.track::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--soft);opacity:.5}
+.track i{position:absolute;top:0;bottom:0;min-width:3px;transition:width .3s}.track i.pos{left:50%;width:calc(var(--w)/2);background:var(--up);border-radius:0 5px 5px 0}.track i.neg{right:50%;width:calc(var(--w)/2);background:var(--down);border-radius:5px 0 0 5px}
+.axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--soft);border-top:1px dashed var(--line);padding-top:8px}
+.htrack{height:10px;background:var(--fill);border-radius:5px;margin-top:5px;overflow:hidden}.htrack i{display:block;height:100%;width:var(--w);background:var(--c,var(--brand2));border-radius:5px}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:10px}.tips li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;background:var(--fill);border-radius:12px;padding:10px 12px;font-size:15px}
+.tips li::before{content:"!";width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up);display:grid;place-items:center;font-weight:800;font-size:13px}
+#form{display:grid;gap:10px}
+details{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--card)}details[open]{background:color-mix(in srgb,var(--fill) 45%,var(--card))}
+summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;font-size:16px;cursor:pointer;list-style:none}summary small{font-weight:400;color:var(--soft);font-size:13px;margin-left:auto}
+summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-left:6px}details[open] summary::after{transform:rotate(225deg)}
+details>div{display:grid;gap:16px;padding:4px 0 20px}
+.f{display:grid;gap:6px}.f>label,.f>span{font-size:15px}.f.row{grid-template-columns:minmax(0,1fr) minmax(140px,46%);align-items:center;gap:12px}
+select,input[type=text]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:0 12px;font-size:16px}
+.step{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;background:var(--fill);border-radius:11px}
+.step button{border:0;background:none;min-height:46px;font-size:22px;border-radius:11px}.step button:hover{background:var(--line)}.step output{font-weight:700;font-variant-numeric:tabular-nums}
+.main{border:0;background:var(--act);color:var(--onact);border-radius:12px;min-height:48px;padding:0 22px;font-weight:600}.plain{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:46px;padding:0 16px;justify-self:start}.plain:hover{background:var(--fill)}
 .save{display:grid;grid-template-columns:1fr auto;gap:10px}
-ul{margin:0;padding-left:20px;display:grid;gap:8px}
-.st{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
-.st>b{font-size:26px;font-variant-numeric:tabular-nums}.st .open{grid-column:2;text-align:left;border:0;background:none;padding:12px 0;min-height:64px}.st .open strong{display:block}
-.st .x{border:0;background:none;min-width:44px;min-height:44px;color:var(--soft);font-size:14px}
-.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:420px}.dots i{aspect-ratio:1;border-radius:50%;background:#e6f5c8}.dots .miss{background:none;border:3px solid #ff6f59}
-.cmp{display:grid;gap:14px}.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:3px 8px}
-.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.big b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:4;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
-nav a{flex:1;max-width:220px;text-align:center;padding:19px 4px 17px;text-decoration:none;color:var(--soft);font-size:15px;border-top:3px solid transparent;margin-top:-1px}nav a[aria-current=page]{color:var(--ink);font-weight:600;border-color:#ff6f59}
-#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;min-height:48px;z-index:5}#toast button{border:0;background:none;min-height:44px;padding:0 12px;font-weight:600}
+/* students */
+.st{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:4px 8px 4px 10px}.st:hover{background:var(--fill)}
+.score{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+.st .open{text-align:left;border:0;background:none;padding:10px 0;min-height:60px}.st .open strong{display:block}
+.st .x{border:0;background:none;min-width:44px;min-height:44px;color:var(--soft);font-size:14px;border-radius:10px}.st .x:hover{color:var(--up)}
+#list{display:grid;gap:10px}
+/* results */
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:400px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--lime)}.dots .miss{background:none;border:3px solid var(--accent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.span2{grid-column:1/-1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.kpi{background:var(--fill);border-radius:14px;padding:16px;display:grid;gap:4px;align-content:start}.kpi b{font-size:32px;line-height:1.1;letter-spacing:-.02em}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;font-size:14px;align-items:stretch}.cm>span{color:var(--soft);display:grid;place-items:center;text-align:center;font-size:13px}
+.cm>div{border-radius:12px;padding:12px;display:grid;gap:2px;background:color-mix(in srgb,var(--c) 14%,transparent)}.cm b{font-size:26px;color:var(--c);line-height:1.1}
+.cmp{display:grid;gap:18px}.model{display:grid;gap:8px}.model .dvl strong{display:flex;gap:8px;align-items:center}
+.rq{display:grid;gap:6px;border-left:3px solid var(--brand2);padding-left:14px}
+/* about */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;counter-reset:p}
+.pipe div{background:var(--fill);border-radius:14px;padding:14px;display:grid;gap:4px;counter-increment:p}.pipe div::before{content:counter(p);width:26px;height:26px;border-radius:50%;background:var(--act);color:var(--onact);display:grid;place-items:center;font-size:13px;font-weight:700;margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.facts div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}.facts b{display:block;font-size:17px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>div{background:var(--fill);border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
+dl{margin:0;display:grid;gap:12px}dt{font-weight:700}dd{margin:2px 0 0;color:var(--soft);font-size:15px}
+/* bottom nav (phones) */
+nav.bottom{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:6;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
+nav.bottom a{flex:1;max-width:200px;display:grid;justify-items:center;gap:2px;padding:9px 4px 10px;text-decoration:none;color:var(--soft);font-size:12.5px;font-weight:500}
+nav.bottom svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom a[aria-current=page]{color:var(--ink);font-weight:700}nav.bottom a[aria-current=page] svg{stroke:var(--brand2)}
+#toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;min-height:50px;z-index:7;box-shadow:var(--shadow)}#toast button{border:0;background:none;min-height:44px;padding:0 12px;font-weight:700;color:inherit}
+@media(min-width:760px){nav.bottom{display:none}body{padding-bottom:0}#toast{bottom:24px}}
+@media(max-width:759px){.topnav{display:none}}
+@media(min-width:900px){#mini{display:none!important}}
+@media(max-width:899px){.check{display:flex;flex-direction:column}.col{display:contents}.c-when{order:1}.c-result{order:2}.c-why{order:3}.c-tips{order:4}.c-form{order:5}.c-save{order:6}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.wrap{padding-inline:14px}.card{padding:18px}.kpis{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:1fr}.f.row{grid-template-columns:minmax(0,1fr)}.hero .wrap{padding-block:26px 56px}}
 [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
+<header class="appbar"><div class="wrap">
+ <a class="logo" href="#check"><i><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></i><span>EduPredict<small>Early warning for students</small></span></a>
+ <span id="mini" class="pill" aria-hidden="true"><b id="midx"></b><span id="msay"></span></span>
+ <nav class="topnav" aria-label="Main"><a href="#check">Check a student</a><a href="#students">Students</a><a href="#results">Results</a><a href="#about">About</a></nav>
+</div></header>
+
 <main id="check">
- <div class="band" id="verdict"><div class="wrap" aria-live="polite">
-  <div class="top"><div><p class="soft" id="who">New student</p><h2 id="say"></h2></div><b id="idx"></b></div>
-  <div class="scale"><i id="pin"></i></div><div class="ends"><span>0 low</span><span>50 alert line</span><span>100 high</span></div>
+ <div class="hero"><div class="wrap">
+  <p class="eyebrow">Risk check</p>
+  <h1>Is this student at risk of failing?</h1>
+  <p>Enter a student's details. EduPredict estimates the risk of failing the final exam (a grade below 10 out of 20) and shows exactly which details push that risk up or down.</p>
+  <div class="steps"><span><b>1</b>Choose when you are checking</span><span><b>2</b>Enter the student's details</span><span><b>3</b>Read the result and the reasons</span></div>
  </div></div>
- <div class="wrap">
-  <section><h2>When are you checking?</h2><div class="seg" id="scen"><button data-s="B">Start of term, no grades</button><button data-s="A">After G1 and G2</button></div><p class="soft" id="modelnote"></p></section>
-  <section><h2>Why this result</h2><div class="why" id="why"></div><p class="soft" id="unit"></p></section>
-  <section id="talk"><h2>Worth discussing</h2><ul id="tips"></ul><p class="soft">These come from patterns in the data. They are starting points for a conversation, not proven causes.</p></section>
-  <section><h2>Student details</h2><div id="form"></div><button class="plain" id="reset">Reset to a typical student</button></section>
-  <section><h2>Keep this student</h2><div class="save"><input type="text" id="name" aria-label="Student name or code" placeholder="Name or code" maxlength="60" autocomplete="off"><button class="main" id="save">Save</button></div><p class="soft">Saved only on this phone.</p></section>
- </div>
+ <div class="wrap content"><div class="check">
+  <div class="col">
+   <section class="card c-when"><div class="ch"><span class="num">1</span><h2>When are you checking?</h2></div>
+    <div class="seg big" id="scen"><button data-s="B"><b>Start of term</b><small>No grades yet</small></button><button data-s="A"><b>After G1 and G2</b><small>Two period grades known</small></button></div>
+    <p class="soft" id="modelnote"></p></section>
+   <section class="card c-form"><div class="ch"><span class="num">2</span><h2>Student details</h2></div>
+    <p class="hint">Change any detail and the result updates instantly. Open a group to see and edit its details.</p>
+    <div id="form"></div><button class="plain" id="reset">Reset to a typical student</button></section>
+   <section class="card c-save"><div class="ch"><span class="num">3</span><h2>Keep this student</h2></div>
+    <div class="save"><input type="text" id="name" aria-label="Student name or code" placeholder="Name or code" maxlength="60" autocomplete="off"><button class="main" id="save">Save</button></div><p class="soft">Saved only on this device. Find saved students under Students.</p></section>
+  </div>
+  <div class="col side">
+   <section class="card result c-result" aria-live="polite">
+    <div class="rhead"><span class="soft" id="who">New student</span><span class="pill" id="pill"></span></div>
+    <div class="gauge"><svg viewBox="0 -16 200 134" id="gsvg" aria-hidden="true"></svg><div class="gnum"><b id="idx"></b><span>risk index</span></div></div>
+    <p class="say" id="say"></p><p class="soft" id="sayx"></p>
+   </section>
+   <section class="card c-why"><h2>Why this result</h2>
+    <p class="soft">Each bar shows how much one detail moves the risk, compared with an average student. Longer bar, bigger effect.</p>
+    <div class="legend"><span style="--c:var(--up)"><i></i>Raises risk</span><span style="--c:var(--down)"><i></i>Lowers risk</span></div>
+    <div class="dvs" id="why"></div><p class="soft" id="unit"></p></section>
+   <section class="card c-tips" id="talk"><h2>Worth discussing</h2><ul class="tips" id="tips"></ul><p class="soft">These come from patterns in the data. They are starting points for a conversation, not proven causes.</p></section>
+  </div>
+ </div></div>
 </main>
+
 <main id="students" hidden>
- <div class="band"><div class="wrap"><h1 id="listhead"></h1><p class="soft">Highest risk first. Each score uses the check it was saved with.</p></div></div>
- <div class="wrap"><section><input type="text" id="find" aria-label="Search students" placeholder="Search students"><div id="list"></div><p class="soft" id="exnote">The example students are real, anonymous records from the public UCI dataset.</p></section></div>
+ <div class="hero"><div class="wrap"><p class="eyebrow">Saved students</p><h1 id="listhead"></h1><p>Highest risk first. Each score uses the check it was saved with. Tap a student to open their details again.</p></div></div>
+ <div class="wrap content"><section class="card"><input type="text" id="find" aria-label="Search students" placeholder="Search students"><div id="list"></div><p class="soft" id="exnote">The example students are real, anonymous records from the public UCI dataset.</p></section></div>
 </main>
+
 <main id="results" hidden>
- <div class="band"><div class="wrap" style="display:grid;gap:16px"><h1 id="rh"></h1><div class="dots" id="dots" role="img"></div><p class="soft" id="rs"></p></div></div>
- <div class="wrap">
-  <section><h2>Two checks, tested on 130 unseen students</h2><div class="seg" id="rscen"><button data-s="B">Start of term</button><button data-s="A">After G1 and G2</button></div><div class="big" id="big"></div></section>
-  <section><h2>Models compared</h2><div class="cmp" id="cmp"></div><p class="soft">F1-score for the at-risk class at the standard 0.5 cut-off. The app uses the model with the best cross-validated F1.</p></section>
-  <section><h2>What drives the prediction</h2><div class="why" id="imp"></div><p class="soft">Average size of each attribute's SHAP value on the test students.</p></section>
-  <section><h2>Answers to the research questions</h2><h3>Can non-academic attributes predict failure?</h3><p id="q1"></p><h3>Do ensembles beat the linear baseline?</h3><p id="q2"></p><h3>Which attributes matter most?</h3><p id="q3"></p></section>
-  <section><h2>Limits</h2><p>The model learned from 649 students at two Portuguese schools, so it may not hold elsewhere. The index is a ranking score, not a probability of failing. Use it to decide whom to talk to first, never as the only basis for a decision about a student.</p><p class="soft">EduPredict, Data Science course project. Aamna Qureshi (FA23-BCS-002) and Hira Khurshid (FA23-BCS-038). Data: Cortez and Silva (2008), UCI Machine Learning Repository.</p></section>
- </div>
+ <div class="hero"><div class="wrap"><p class="eyebrow">Tested on 130 students the model never saw</p><h1 id="rh"></h1><div class="dots" id="dots" role="img"></div><p class="soft" id="rs"></p></div></div>
+ <div class="wrap content"><div class="grid2">
+  <section class="card span2"><h2>Which check?</h2><div class="seg big" id="rscen"><button data-s="B"><b>Start of term</b><small>No grades used</small></button><button data-s="A"><b>After G1 and G2</b><small>Two period grades used</small></button></div><p class="soft" id="rmodel"></p><div class="kpis" id="big"></div></section>
+  <section class="card"><h2>Where it was right and wrong</h2><p class="soft">Each box counts test students. Green is right, red and amber are mistakes.</p><div class="cm" id="cm"></div></section>
+  <section class="card"><h2>Models compared</h2><p class="soft">F1-score for the at-risk class at the standard 0.5 cut-off (1.0 would be perfect). The app uses the model with the best cross-validated F1.</p><div class="cmp" id="cmp"></div></section>
+  <section class="card"><h2>What drives the prediction</h2><p class="soft">Average size of each attribute's SHAP value on the test students. Longer bar, more influence on the result.</p><div class="dvs" id="imp"></div></section>
+  <section class="card"><h2>Answers to the research questions</h2>
+   <div class="rq"><h3>RQ1. Can non-academic attributes predict failure?</h3><p id="q1"></p></div>
+   <div class="rq"><h3>RQ2. Do ensembles beat the linear baseline?</h3><p id="q2"></p></div>
+   <div class="rq"><h3>RQ3. Which attributes matter most?</h3><p id="q3"></p></div></section>
+  <section class="card span2"><h2>Limits</h2><p>The model learned from 649 students at two Portuguese schools, so it may not hold elsewhere. The index is a ranking score, not a probability of failing. Use it to decide whom to talk to first, never as the only basis for a decision about a student.</p></section>
+ </div></div>
 </main>
-<nav><a href="#check">Check</a><a href="#students">Students</a><a href="#results">Results</a></nav>
+
+<main id="about" hidden>
+ <div class="hero"><div class="wrap"><p class="eyebrow">About the project</p><h1>Spot struggling students before the final exam</h1><p>Schools usually learn that a student is failing only after the final exam, when it is too late to help. EduPredict uses ordinary school records to warn teachers early, and explains every warning so they know what to talk about.</p></div></div>
+ <div class="wrap content"><div class="grid2">
+  <section class="card span2"><h2>How it was built</h2><p class="soft">Six stages, following the CRISP-DM process. Each stage produced something that can be checked.</p>
+   <div class="pipe"><div><b>Data acquisition</b><span class="soft">UCI dataset, 649 students × 33 attributes, data dictionary.</span></div><div><b>Cleaning and EDA</b><span class="soft">Distributions, correlations, outliers, class balance.</span></div><div><b>Feature engineering</b><span class="soft">One-hot encoding, 0/1 mapping, standardisation.</span></div><div><b>Model training</b><span class="soft">Logistic Regression, Random Forest and XGBoost.</span></div><div><b>Tuning and evaluation</b><span class="soft">GridSearchCV with 5-fold CV. F1, Recall, ROC-AUC.</span></div><div><b>Explainability</b><span class="soft">SHAP shows why each student got their score.</span></div></div></section>
+  <section class="card"><h2>The dataset</h2>
+   <p>Student Performance, from the <a href="https://archive.ics.uci.edu/dataset/320/student+performance" target="_blank" rel="noopener">UCI Machine Learning Repository</a> (Cortez and Silva, 2008). It was collected at two secondary schools in Portugal, Gabriel Pereira (GP) and Mousinho da Silveira (MS), from school reports and questionnaires.</p>
+   <div class="facts"><div><span class="soft">Course</span><b>Portuguese</b></div><div><span class="soft">Students</span><b id="a-rows"></b></div><div><span class="soft">Attributes</span><b>33</b></div><div><span class="soft">Missing values</span><b>None</b></div><div><span class="soft">Passed</span><b id="a-pass"></b></div><div><span class="soft">At-Risk (G3 &lt; 10)</span><b id="a-risk"></b></div></div>
+   <p class="soft">It is public, has no names or other personal details, and is free to use with credit (CC BY 4.0).</p></section>
+  <section class="card"><h2>Two checks, two moments</h2>
+   <p class="soft">The period grades G1 and G2 almost give away the final grade (correlation 0.9). A warning that waits for them comes late, so EduPredict offers two checks.</p>
+   <div class="two"><div><span class="pill lo">Early</span><b>Start of term</b><span class="soft">Uses only background, study habits and life outside school. Works on day one, but is less accurate.</span></div><div><span class="pill mid">Later</span><b>After G1 and G2</b><span class="soft">Adds the two period grades. Much more accurate, but only mid-way through the year.</span></div></div></section>
+  <section class="card span2"><h2>Words used in this app</h2>
+   <dl class="grid2">
+    <div><dt>Risk index (0 to 100)</dt><dd>The model's score, shifted so the alert line sits at exactly 50. Higher means more likely to fail. It ranks students; it is not a percentage chance.</dd></div>
+    <div><dt>Alert line</dt><dd>At 50 or above, a student is flagged. The line was tuned to catch most at-risk students, accepting some false alarms, because missing a struggling student costs more.</dd></div>
+    <div><dt>SHAP value</dt><dd>How much one detail (for example study time) pushed this student's risk up or down compared with an average student.</dd></div>
+    <div><dt>Recall</dt><dd>Of the students who really failed, the share the app flagged.</dd></div>
+    <div><dt>Precision</dt><dd>Of the students the app flagged, the share who really failed.</dd></div>
+    <div><dt>F1-score</dt><dd>One number that balances recall and precision. 1.0 is perfect.</dd></div>
+    <div><dt>ROC-AUC</dt><dd>How well the model ranks failing students above passing ones. 0.5 is guessing, 1.0 is perfect.</dd></div>
+    <div><dt>Cross-validation</dt><dd>Training and testing five times on different slices of the training data, to get a fair score before touching the test set.</dd></div>
+   </dl></section>
+  <section class="card span2"><h2>Team</h2><p>EduPredict, Data Science course project, submitted to Sir Fiaz Gul. Aamna Qureshi (FA23-BCS-002) and Hira Khurshid (FA23-BCS-038).</p></section>
+ </div></div>
+</main>
+
+<nav class="bottom" aria-label="Main">
+ <a href="#check"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Check</a>
+ <a href="#students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-5.6"/></svg>Students</a>
+ <a href="#results"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</a>
+ <a href="#about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</a>
+</nav>
 <div id="toast" role="status" hidden><span></span><button>Undo</button></div>
 <script id="engine">
 // Runs the trained scikit-learn / XGBoost trees and exact TreeSHAP (Lundberg, path-dependent) on the phone.
@@ -124,13 +245,13 @@ const Engine = {
 const D = /*DATA*/null, $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const YN = [["no", "No"], ["yes", "Yes"]], S5 = [1, 2, 3, 4, 5].map(v => [v, v]), EDU = [[0, "None"], [1, "Primary (4th grade)"], [2, "5th to 9th grade"], [3, "Secondary"], [4, "Higher education"]];
 const JOB = [["teacher", "Teacher"], ["health", "Health care"], ["services", "Civil services"], ["at_home", "At home"], ["other", "Other"]];
-// key: [label, options | {min,max}, short label used in explanations]
+// key: [label, options | {min,max}]
 const GROUPS = [
  ["Grades so far", { G1: ["First period grade, G1 (0 to 20)", { min: 0, max: 20 }], G2: ["Second period grade, G2 (0 to 20)", { min: 0, max: 20 }] }],
  ["Study and school", { failures: ["Past class failures", [[0, 0], [1, 1], [2, 2], [3, "3+"]]], studytime: ["Weekly study time", [[1, "Under 2 h"], [2, "2 to 5 h"], [3, "5 to 10 h"], [4, "Over 10 h"]]], absences: ["Absences", { min: 0, max: 93 }], higher: ["Wants higher education", YN], schoolsup: ["Extra school support", YN], paid: ["Paid extra classes", YN], activities: ["Extra-curricular activities", YN], nursery: ["Attended nursery school", YN], school: ["School", [["GP", "Gabriel Pereira"], ["MS", "Mousinho da Silveira"]]], reason: ["Reason for choosing school", [["course", "Course"], ["home", "Close to home"], ["reputation", "Reputation"], ["other", "Other"]]], traveltime: ["Travel time to school", [[1, "Under 15 min"], [2, "15 to 30 min"], [3, "30 min to 1 h"], [4, "Over 1 h"]]] }],
  ["Life outside school", { goout: ["Goes out with friends (1 rarely, 5 a lot)", S5], freetime: ["Free time (1 little, 5 a lot)", S5], Dalc: ["Workday alcohol (1 very low, 5 very high)", S5], Walc: ["Weekend alcohol (1 very low, 5 very high)", S5], health: ["Health (1 very poor, 5 very good)", S5], romantic: ["In a relationship", YN], internet: ["Internet at home", YN] }],
  ["Student and family", { age: ["Age", { min: 15, max: 22 }], sex: ["Sex", [["F", "Female"], ["M", "Male"]]], address: ["Home area", [["U", "Urban"], ["R", "Rural"]]], famsize: ["Family size", [["LE3", "Up to 3"], ["GT3", "Over 3"]]], Pstatus: ["Parents live", [["T", "Together"], ["A", "Apart"]]], famrel: ["Family relationships (1 very bad, 5 excellent)", S5], famsup: ["Family help with studies", YN], guardian: ["Guardian", [["mother", "Mother"], ["father", "Father"], ["other", "Other"]]], Medu: ["Mother's education", EDU], Fedu: ["Father's education", EDU], Mjob: ["Mother's job", JOB], Fjob: ["Father's job", JOB] }]];
-const FIELD = Object.assign({}, ...GROUPS.map(g => g[1])), short = k => FIELD[k][0].replace(/ \(.*\)/, "");
+const FIELD = Object.assign({}, ...GROUPS.map(g => g[1])), short = k => FIELD[k][0].replace(/ \(.*\)/, ""), lower = k => short(k).replace(/^./, c => c.toLowerCase());
 const shown = (k, v) => { const o = FIELD[k][1]; return Array.isArray(o) ? (o.find(e => e[0] == v) || [, v])[1] : v; };
 const TIPS = { studytime: "Weekly study time is short. Agree on a realistic plan with fixed hours.", absences: "Ask what is behind the absences and how to catch up on missed work.", failures: "Past failures weigh heavily. Offer revision of the topics that were failed.", goout: "Going out often may be crowding out study time.", Walc: "Weekend alcohol use may need a wellbeing conversation.", Dalc: "Workday alcohol use may need a wellbeing conversation.", higher: "Talk about goals after school and what they need.", G1: "The first period grade is a warning. Review the weak topics.", G2: "The second period grade is a warning. Arrange support before the final exam.", famrel: "Check whether things at home are making study harder.", health: "Ask whether health is getting in the way of school.", internet: "Offer offline material or access to the school's computers.", famsup: "Look at who can help with study outside school.", traveltime: "Long travel may be cutting into study time." };
 
@@ -138,11 +259,24 @@ const KEY = "edupredict.v1"; let state = { row: { ...D.typical }, s: "B", name: 
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
 
-const bars = (el, items, unit) => { const max = Math.max(...items.map(i => Math.abs(i.v))) || 1; el.innerHTML = items.map(i => `<div><span>${esc(i.t)}</span><span>${esc(unit(i.v))}</span><span class="bar" style="--w:${Math.abs(i.v) / max * 100}%;--c:var(--${i.v > 0 ? i.c || "up" : "down"})"></span></div>`).join(""); };
+// Level of a result: [headline, colour class]
+const level = (alert, n) => alert ? (n >= 75 ? ["High risk: act now", "hi"] : ["At risk: check in soon", "mid"]) : (n >= 30 ? ["Below the alert line", "watch"] : ["Low risk", "lo"]);
+const shownIndex = r => { const n = Math.round(r.index); return r.alert ? Math.max(50, n) : Math.min(49, n); };
+const diverge = (el, items, unit) => { const max = Math.max(...items.map(i => Math.abs(i.v))) || 1;
+  el.innerHTML = items.map(i => `<div><div class="dvl"><span>${esc(i.t)}</span><span class="${i.v > 0 ? "up" : "down"}">${esc(unit(i.v))}</span></div><div class="track"><i class="${i.v > 0 ? "pos" : "neg"}" style="--w:${(Math.abs(i.v) / max * 100).toFixed(1)}%"></i></div></div>`).join("") + `<div class="axis"><span>← lowers risk</span><span>average student</span><span>raises risk →</span></div>`; };
+const hbars = (el, items, unit) => { const max = Math.max(...items.map(i => i.v)) || 1;
+  el.innerHTML = items.map(i => `<div><div class="dvl"><span>${esc(i.t)}</span><span class="soft">${esc(unit(i.v))}</span></div><div class="htrack"><i style="--w:${(i.v / max * 100).toFixed(1)}%"></i></div></div>`).join(""); };
 const press = (el, v) => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === String(v)));
 
+// Risk gauge: a half circle from 0 (left) to 100 (right), coloured by level, with the alert line at 50.
+{ const P = (v, r = 80) => { const a = Math.PI * (1 - v / 100); return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 - r * Math.sin(a)).toFixed(2)}`; };
+  const arc = (a, b) => `M ${P(a)} A 80 80 0 0 1 ${P(b)}`;
+  $("gsvg").innerHTML = `<path class="gtrack" d="${arc(0, 100)}"/>` + [[0, 30, 1], [30, 50, 2], [50, 75, 3], [75, 100, 4]].map(([a, b, c]) => `<path class="gseg" style="stroke:var(--g${c})" d="${arc(a + .7, b - .7)}"/>`).join("")
+    + `<line class="tick" x1="100" y1="6" x2="100" y2="34"/><text x="100" y="-4" text-anchor="middle">alert line 50</text><text x="20" y="116" text-anchor="middle">0</text><text x="180" y="116" text-anchor="middle">100</text>`
+    + `<g id="needle"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="100" r="6"/></g>`; }
+
 function drawForm() {
-  $("form").innerHTML = GROUPS.map(([g, fs], i) => i === 0 && state.s === "B" ? "" : `<details data-i="${i}" ${i === 0 || state.open.includes(i) ? "open" : ""}><summary>${g}</summary><div>${Object.entries(fs).map(([k, [label, o]]) => {
+  $("form").innerHTML = GROUPS.map(([g, fs], i) => i === 0 && state.s === "B" ? "" : `<details data-i="${i}" ${i === 0 || state.open.includes(i) ? "open" : ""}><summary>${g}<small>${Object.keys(fs).length} details</small></summary><div>${Object.entries(fs).map(([k, [label, o]]) => {
     const v = state.row[k];
     if (!Array.isArray(o)) return `<div class="f row"><span>${label}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Decrease ${label}">−</button><output id="o-${k}">${v}</output><button data-k="${k}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`;
     if (o === YN) return `<div class="f row"><span>${label}</span><div class="seg" data-k="${k}">${o.map(e => `<button data-s="${e[0]}" aria-pressed="${e[0] == v}">${e[1]}</button>`).join("")}</div></div>`;
@@ -152,13 +286,15 @@ function drawForm() {
   $("form").querySelectorAll("details").forEach(d => d.ontoggle = () => { const i = +d.dataset.i; state.open = state.open.filter(x => x !== i).concat(d.open ? i : []); keep(); });
 }
 function drawResult() {
-  const m = D.models[state.s], r = Engine.run(m, state.row), n = Math.round(r.index), shownIdx = r.alert ? Math.max(50, n) : Math.min(49, n);
-  $("idx").textContent = shownIdx; $("pin").style.left = Math.min(98.5, Math.max(1.5, r.index)) + "%";
-  $("say").textContent = r.alert ? (n >= 75 ? "High risk: act now" : "At risk: check in soon") : (n >= 30 ? "Below the alert line" : "Low risk"); $("who").textContent = state.name || "New student";
-  $("modelnote").textContent = `Uses the ${m.name} model${state.s === "B" ? ", which never sees any grade." : ", which also reads both period grades."}`;
+  const m = D.models[state.s], r = Engine.run(m, state.row), n = Math.round(r.index), v = shownIndex(r), [say, cls] = level(r.alert, n);
+  $("idx").textContent = $("midx").textContent = v; $("needle").style.transform = `rotate(${-90 + 1.8 * Math.min(99, Math.max(1, r.index))}deg)`;
+  $("say").textContent = say; $("msay").textContent = say.split(":")[0]; $("mini").className = "pill " + cls;
+  $("pill").className = "pill " + cls; $("pill").textContent = r.alert ? "Flagged" : "Not flagged"; $("who").textContent = state.name || "New student";
+  $("sayx").textContent = r.alert ? `A risk index of ${v} is at or above the alert line (50). This student should be offered support.` : `A risk index of ${v} is below the alert line (50), so there is no alert. The reasons below still show what to watch.`;
+  $("modelnote").textContent = `Uses the ${m.name} model${state.s === "B" ? ", which never sees any grade, so it works on the first day of term." : ", which also reads both period grades. More accurate, but later in the year."}`;
   const top = Object.entries(r.shap).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 7);
-  bars($("why"), top.map(([k, v]) => ({ t: `${short(k)}: ${shown(k, state.row[k])}`, v })), v => (v > 0 ? "raises risk +" : "lowers risk −") + (m.kind === "rf" ? (Math.abs(v) * 100).toFixed(1) : Math.abs(v).toFixed(2)));
-  $("unit").textContent = `SHAP values, in ${m.kind === "rf" ? "points of the model's 0 to 100 score" : "log-odds"}, compared with the average student.`;
+  diverge($("why"), top.map(([k, v]) => ({ t: `${short(k)}: ${shown(k, state.row[k])}`, v })), v => (v > 0 ? "+" : "−") + (m.kind === "rf" ? (Math.abs(v) * 100).toFixed(1) : Math.abs(v).toFixed(2)));
+  $("unit").textContent = `The seven strongest reasons are shown. Values are SHAP values, in ${m.kind === "rf" ? "points of the model's 0 to 100 score" : "log-odds of the model's score"}.`;
   const raise = Object.entries(r.shap).filter(([k, v]) => v > 0 && TIPS[k]).sort((a, b) => b[1] - a[1]).slice(0, 3);
   $("talk").hidden = !r.alert || !raise.length; $("tips").innerHTML = raise.map(([k]) => `<li>${TIPS[k]}</li>`).join("");
   press($("scen"), state.s); keep();
@@ -170,7 +306,7 @@ $("form").addEventListener("click", e => {
   else { const g = b.closest(".seg"); press(g, b.dataset.s); set(g.dataset.k, b.dataset.s); }
 });
 $("form").addEventListener("change", e => e.target.dataset.k && set(e.target.dataset.k, e.target.value));
-$("scen").onclick = e => { const s = e.target.dataset.s; if (s) { state.s = s; drawForm(); drawResult(); } };
+$("scen").onclick = e => { const b = e.target.closest("button"); if (b) { state.s = b.dataset.s; drawForm(); drawResult(); } };
 $("reset").onclick = () => { const old = { row: state.row, name: state.name }; state.row = { ...D.typical }; state.name = $("name").value = ""; drawForm(); drawResult(); toast("Details reset", () => { Object.assign(state, old); $("name").value = state.name; drawForm(); drawResult(); }); };
 $("name").oninput = e => { state.name = e.target.value; $("who").textContent = state.name || "New student"; keep(); };
 $("save").onclick = () => {
@@ -182,8 +318,8 @@ $("save").onclick = () => {
 function drawList() {
   const all = state.students.map(s => ({ ...s, r: Engine.run(D.models[s.s], s.row) })).sort((a, b) => b.r.index - a.r.index), n = all.filter(s => s.r.alert).length, q = $("find").value.trim().toLowerCase();
   $("listhead").textContent = all.length ? `${n} of ${all.length} students ${n === 1 ? "is" : "are"} over the alert line` : "No students saved yet"; $("find").hidden = !all.length; $("exnote").hidden = !all.some(s => s.id.startsWith("ex"));
-  $("list").innerHTML = all.filter(s => s.name.toLowerCase().includes(q)).map(s => { const t = Object.entries(s.r.shap).sort((a, b) => s.r.alert ? b[1] - a[1] : a[1] - b[1])[0][0], x = Math.round(s.r.index);
-    return `<div class="st"><b style="color:var(--${s.r.alert ? "up" : "down"})">${s.r.alert ? Math.max(50, x) : Math.min(49, x)}</b><button class="open" data-o="${esc(s.id)}"><strong>${esc(s.name)}</strong><span class="soft">${s.r.alert ? "At risk" : "On track"}, mainly ${esc(short(t).toLowerCase())}: ${esc(shown(t, s.row[t]))}</span></button><button class="x" data-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></div>`; }).join("") || (all.length ? "<p>No match.</p>" : "<p>Check a student and tap Save. They will be listed here.</p>");
+  $("list").innerHTML = all.filter(s => s.name.toLowerCase().includes(q)).map(s => { const t = Object.entries(s.r.shap).sort((a, b) => s.r.alert ? b[1] - a[1] : a[1] - b[1])[0][0], x = shownIndex(s.r), [, cls] = level(s.r.alert, Math.round(s.r.index));
+    return `<div class="st"><b class="score ${cls}">${x}</b><button class="open" data-o="${esc(s.id)}"><strong>${esc(s.name)}</strong><span class="soft">${s.r.alert ? "At risk" : "On track"} · ${s.s === "B" ? "start of term" : "after G1 and G2"} · mainly ${esc(lower(t))}: ${esc(shown(t, s.row[t]))}</span></button><button class="x" data-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></div>`; }).join("") || (all.length ? "<p>No match.</p>" : "<p>Check a student and tap Save. They will be listed here.</p>");
 }
 $("find").oninput = drawList;
 $("list").onclick = e => { const b = e.target.closest("button"); if (!b) return;
@@ -194,20 +330,26 @@ let timer; function toast(t, undo) { const el = $("toast"); el.firstChild.textCo
 const S = D.summary, pc = v => Math.round(v * 100) + "%", f2 = v => v.toFixed(2);
 function drawResults() {
   const s = state.rs, a = S.alert.find(r => r.scenario === s), pos = a.tp + a.fn, neg = a.tn + a.fp; press($("rscen"), s);
-  $("rh").textContent = `It catches ${a.tp} of ${pos} at\u2011risk students${s === "B" ? " before any grade exists" : " once two grades are in"}`;
+  $("rh").textContent = `It catches ${a.tp} of ${pos} at‑risk students${s === "B" ? " before any grade exists" : " once two grades are in"}`;
   $("dots").innerHTML = Array.from({ length: pos }, (_, i) => `<i class="${i < a.tp ? "" : "miss"}"></i>`).join(""); $("dots").setAttribute("aria-label", `${a.tp} caught, ${a.fn} missed`);
-  $("rs").textContent = `Filled: caught. Outlined: missed. The cost is ${a.fp} false alarms among ${neg} students who passed.`;
-  $("big").innerHTML = [["Recall", pc(a.recall)], ["Precision", pc(a.precision)], ["ROC-AUC", f2(a.roc_auc)]].map(([t, v]) => `<div><b>${v}</b><span class="soft">${t}</span></div>`).join("");
-  $("cmp").innerHTML = S.comparison.filter(r => r.scenario === s).map(r => `<div><strong>${r.model}${r.model === a.model ? " (used in app)" : ""}</strong><span></span>${[["Cross-validation", r.cv_f1, "down"], ["Test set", r.f1, "up"]].map(([t, v, c]) => `<span>${t}</span><span>${f2(v)}</span><span class="bar" style="--w:${v * 100}%;--c:var(--${c})"></span>`).join("")}</div>`).join("");
-  bars($("imp"), Object.entries(S.importance[s]).slice(0, 8).map(([k, v]) => ({ t: short(k), v, c: "down" })), v => s === "B" ? (v * 100).toFixed(1) : f2(v));
+  $("rs").textContent = `Each dot is a test student who really failed. Filled: caught. Outlined: missed. The cost is ${a.fp} false alarms among ${neg} students who passed.`;
+  $("rmodel").textContent = `Model used: ${a.model}. Numbers below are on the ${pos + neg} test students, at the app's alert line.`;
+  $("big").innerHTML = [["Recall", pc(a.recall), `Caught ${a.tp} of the ${pos} students who really failed.`], ["Precision", pc(a.precision), `${a.tp} of the ${a.tp + a.fp} flagged students really failed.`], ["ROC-AUC", f2(a.roc_auc), "Ranking quality. 0.5 is guessing, 1.0 is perfect."]]
+    .map(([t, v, x]) => `<div class="kpi"><span class="soft">${t}</span><b>${v}</b><span class="soft">${x}</span></div>`).join("");
+  $("cm").innerHTML = `<span></span><span>Flagged</span><span>Not flagged</span><span>Really<br>failed</span>`
+    + `<div class="lo"><b>${a.tp}</b>Caught</div><div class="hi"><b>${a.fn}</b>Missed</div><span>Really<br>passed</span><div class="watch"><b>${a.fp}</b>False alarm</div><div class="lo"><b>${a.tn}</b>Correctly clear</div>`;
+  $("cmp").innerHTML = S.comparison.filter(r => r.scenario === s).map(r => `<div class="model"><div class="dvl"><strong>${r.model}${r.model === a.model ? ' <span class="pill lo">used in app</span>' : ""}</strong></div>${[["Cross-validation", r.cv_f1, "var(--brand2)"], ["Test set", r.f1, "var(--g3)"]].map(([t, v, c]) => `<div><div class="dvl"><span class="soft">${t}</span><span>${f2(v)}</span></div><div class="htrack" style="--c:${c}"><i style="--w:${v * 100}%"></i></div></div>`).join("")}</div>`).join("");
+  hbars($("imp"), Object.entries(S.importance[s]).slice(0, 8).map(([k, v]) => ({ t: short(k), v })), v => s === "B" ? (v * 100).toFixed(1) : f2(v));
 }
-$("rscen").onclick = e => { if (e.target.dataset.s) { state.rs = e.target.dataset.s; keep(); drawResults(); } };
-{ const q = S.rq1, sig = S.rq2.filter(r => r.p_value < .05 / S.rq2.length).length, raw = S.rq2.filter(r => r.p_value < .05).length, nm = o => Object.keys(o).slice(0, 4).map(k => short(k).toLowerCase()).join(", ");
+$("rscen").onclick = e => { const b = e.target.closest("button"); if (b) { state.rs = b.dataset.s; keep(); drawResults(); } };
+{ const q = S.rq1, sig = S.rq2.filter(r => r.p_value < .05 / S.rq2.length).length, raw = S.rq2.filter(r => r.p_value < .05).length, nm = o => Object.keys(o).slice(0, 4).map(lower).join(", ");
   $("q1").textContent = `Partly. Without any grades the model reaches a cross-validated ROC-AUC of ${f2(q.B_auc)}. Taking out past failures as well lowers it to ${f2(q.B_no_failures_auc)}, still well above chance (0.50).`;
   $("q2").textContent = `Not clearly. They score higher in cross-validation, but only ${raw} of ${S.rq2.length} comparisons pass p < 0.05, and ${sig || "none"} after correcting for multiple tests.`;
-  $("q3").textContent = `At the start of term: ${nm(S.importance.B)}. Once grades exist: ${nm(S.importance.A)}.`; }
+  $("q3").textContent = `At the start of term: ${nm(S.importance.B)}. Once grades exist: ${nm(S.importance.A)}.`;
+  const Q = S.quality; $("a-rows").textContent = Q.rows; $("a-pass").textContent = `${Q.rows - Q.at_risk} (${pc(1 - Q.at_risk_rate)})`; $("a-risk").textContent = `${Q.at_risk} (${pc(Q.at_risk_rate)})`; }
 
-function route() { const h = ["check", "students", "results"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check"; for (const m of document.querySelectorAll("main")) m.hidden = m.id !== h; document.querySelectorAll("nav a").forEach(a => a.hash === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); scrollTo(0, 0); }
+const VIEWS = ["check", "students", "results", "about"];
+function route() { const h = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "check"; for (const m of document.querySelectorAll("main")) m.hidden = m.id !== h; $("mini").hidden = h !== "check"; document.querySelectorAll("nav a").forEach(a => a.hash === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); scrollTo(0, 0); }
 addEventListener("hashchange", route);
 function start(d) { if (d && d.row) state = d; $("name").value = state.name; drawForm(); drawResult(); drawList(); drawResults(); route(); }
 const hot = window.claude?.hot; hot?.snapshot?.(() => state); hot?.ready ? hot.ready(start) : start(hot?.data);
