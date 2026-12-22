@@ -75,7 +75,9 @@ select,input[type=text]{width:100%;min-height:46px;border:1px solid var(--line);
 .score{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
 .st .open{text-align:left;border:0;background:none;padding:10px 0;min-height:60px}.st .open strong{display:block}
 .st .x{border:0;background:none;min-width:44px;min-height:44px;color:var(--soft);font-size:14px;border-radius:10px}.st .x:hover{color:var(--up)}
-#list{display:grid;gap:10px}
+#list{display:grid;gap:10px}.filebtn{display:inline-grid;place-items:center;cursor:pointer}.save select{width:auto}
+code{font-size:.92em;background:var(--fill);border-radius:6px;padding:1px 5px}.ok{color:var(--down);font-weight:600}.bad{color:var(--up);font-weight:600}
+.known{background:var(--fill);border-radius:12px;padding:8px 14px;font-size:14px;width:100%}
 /* results */
 .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:400px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--lime)}.dots .miss{background:none;border:3px solid var(--accent)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.span2{grid-column:1/-1}
@@ -131,7 +133,7 @@ nav.bottom a[aria-current=page]{color:var(--ink);font-weight:700}nav.bottom a[ar
    <section class="card result c-result" aria-live="polite">
     <div class="rhead"><span class="soft" id="who">New student</span><span class="pill" id="pill"></span></div>
     <div class="gauge"><svg viewBox="0 -16 200 134" id="gsvg" aria-hidden="true"></svg><div class="gnum"><b id="idx"></b><span>risk index</span></div></div>
-    <p class="say" id="say"></p><p class="soft" id="sayx"></p>
+    <p class="say" id="say"></p><p class="soft" id="sayx"></p><p class="known" id="known" hidden></p>
    </section>
    <section class="card c-why"><h2>Why this result</h2>
     <p class="soft">Each bar shows how much one detail moves the risk, compared with an average student. Longer bar, bigger effect.</p>
@@ -144,7 +146,16 @@ nav.bottom a[aria-current=page]{color:var(--ink);font-weight:700}nav.bottom a[ar
 
 <main id="students" hidden>
  <div class="hero"><div class="wrap"><p class="eyebrow">Saved students</p><h1 id="listhead"></h1><p>Highest risk first. Each score uses the check it was saved with. Tap a student to open their details again.</p></div></div>
- <div class="wrap content"><section class="card"><input type="text" id="find" aria-label="Search students" placeholder="Search students"><div id="list"></div><p class="soft" id="exnote">The example students are real, anonymous records from the public UCI dataset.</p></section></div>
+ <div class="wrap content"><div class="grid2">
+  <section class="card"><h2>Load real students</h2>
+   <p class="soft">Load the 130 test students, whom the model never saw during training, or import your own file in the UCI format (<code>student-por.csv</code>, separated by ; or ,). If the file has a G3 column, each prediction is compared with the real result.</p>
+   <div class="f"><span>Score them with</span><div class="seg" id="iscen"><button data-s="B">Start of term</button><button data-s="A">After G1 and G2</button></div></div>
+   <button class="main" id="loadtest">Load the 130 test students</button>
+   <label class="plain filebtn">Import a CSV file<input type="file" id="csv" accept=".csv,text/csv,text/plain" hidden></label>
+   <button class="plain" id="clear">Remove all students</button></section>
+  <section class="card" id="realcard" hidden><h2>Compared with the real results</h2><p class="soft" id="realnote"></p><div class="cm" id="realcm"></div><p class="soft" id="realacc"></p></section>
+  <section class="card span2"><div class="save"><input type="text" id="find" aria-label="Search students" placeholder="Search students"><select id="filt" aria-label="Show"><option value="all">All students</option><option value="flag">Flagged only</option><option value="wrong">Wrong predictions</option></select></div><div id="list"></div><p class="soft" id="exnote">The example students are real, anonymous records from the public UCI dataset.</p></section>
+ </div></div>
 </main>
 
 <main id="results" hidden>
@@ -295,11 +306,13 @@ function drawResult() {
   const top = Object.entries(r.shap).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 7);
   diverge($("why"), top.map(([k, v]) => ({ t: `${short(k)}: ${shown(k, state.row[k])}`, v })), v => (v > 0 ? "+" : "−") + (m.kind === "rf" ? (Math.abs(v) * 100).toFixed(1) : Math.abs(v).toFixed(2)));
   $("unit").textContent = `The seven strongest reasons are shown. Values are SHAP values, in ${m.kind === "rf" ? "points of the model's 0 to 100 score" : "log-odds of the model's score"}.`;
+  const k = state.known; $("known").hidden = !k;
+  if (k) $("known").innerHTML = `Real final grade in the data: <b>${k.g3 ?? "?"} of 20</b>, so this student really <b>${k.a ? "failed" : "passed"}</b>. The app's prediction was <span class="${!!k.a === r.alert ? "ok" : "bad"}">${!!k.a === r.alert ? "right" : "wrong"}</span>.`;
   const raise = Object.entries(r.shap).filter(([k, v]) => v > 0 && TIPS[k]).sort((a, b) => b[1] - a[1]).slice(0, 3);
   $("talk").hidden = !r.alert || !raise.length; $("tips").innerHTML = raise.map(([k]) => `<li>${TIPS[k]}</li>`).join("");
   press($("scen"), state.s); keep();
 }
-const set = (k, v) => { state.row[k] = typeof D.typical[k] === "number" ? +v : v; drawResult(); };
+const set = (k, v) => { state.row[k] = typeof D.typical[k] === "number" ? +v : v; state.known = null; drawResult(); };
 $("form").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.d) { const k = b.dataset.k, o = FIELD[k][1], v = Math.min(o.max, Math.max(o.min, state.row[k] + +b.dataset.d)); $("o-" + k).textContent = v; set(k, v); }
@@ -307,7 +320,7 @@ $("form").addEventListener("click", e => {
 });
 $("form").addEventListener("change", e => e.target.dataset.k && set(e.target.dataset.k, e.target.value));
 $("scen").onclick = e => { const b = e.target.closest("button"); if (b) { state.s = b.dataset.s; drawForm(); drawResult(); } };
-$("reset").onclick = () => { const old = { row: state.row, name: state.name }; state.row = { ...D.typical }; state.name = $("name").value = ""; drawForm(); drawResult(); toast("Details reset", () => { Object.assign(state, old); $("name").value = state.name; drawForm(); drawResult(); }); };
+$("reset").onclick = () => { const old = { row: state.row, name: state.name, known: state.known }; state.row = { ...D.typical }; state.name = $("name").value = ""; state.known = null; drawForm(); drawResult(); toast("Details reset", () => { Object.assign(state, old); $("name").value = state.name; drawForm(); drawResult(); }); };
 $("name").oninput = e => { state.name = e.target.value; $("who").textContent = state.name || "New student"; keep(); };
 $("save").onclick = () => {
   const name = $("name").value.trim(); if (!name) { $("name").focus(); return toast("Enter a name or code first"); }
@@ -315,16 +328,67 @@ $("save").onclick = () => {
   state.students = i < 0 ? [...before, item] : before.map((s, j) => j === i ? { ...item, id: s.id } : s); keep(); drawList();
   toast(i < 0 ? `Saved ${name}` : `Updated ${name}`, () => { state.students = before; keep(); drawList(); });
 };
+// Each saved student object is scored once; edits replace the object, so the cache never goes stale.
+const scored = new WeakMap(), score = s => { if (!scored.has(s)) scored.set(s, Engine.run(D.models[s.s], s.row)); return scored.get(s); };
+const MAXSHOW = 200;
 function drawList() {
-  const all = state.students.map(s => ({ ...s, r: Engine.run(D.models[s.s], s.row) })).sort((a, b) => b.r.index - a.r.index), n = all.filter(s => s.r.alert).length, q = $("find").value.trim().toLowerCase();
-  $("listhead").textContent = all.length ? `${n} of ${all.length} students ${n === 1 ? "is" : "are"} over the alert line` : "No students saved yet"; $("find").hidden = !all.length; $("exnote").hidden = !all.some(s => s.id.startsWith("ex"));
-  $("list").innerHTML = all.filter(s => s.name.toLowerCase().includes(q)).map(s => { const t = Object.entries(s.r.shap).sort((a, b) => s.r.alert ? b[1] - a[1] : a[1] - b[1])[0][0], x = shownIndex(s.r), [, cls] = level(s.r.alert, Math.round(s.r.index));
-    return `<div class="st"><b class="score ${cls}">${x}</b><button class="open" data-o="${esc(s.id)}"><strong>${esc(s.name)}</strong><span class="soft">${s.r.alert ? "At risk" : "On track"} · ${s.s === "B" ? "start of term" : "after G1 and G2"} · mainly ${esc(lower(t))}: ${esc(shown(t, s.row[t]))}</span></button><button class="x" data-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></div>`; }).join("") || (all.length ? "<p>No match.</p>" : "<p>Check a student and tap Save. They will be listed here.</p>");
+  const all = state.students.map(s => ({ s, r: score(s) })).sort((a, b) => b.r.index - a.r.index), n = all.filter(e => e.r.alert).length, q = $("find").value.trim().toLowerCase(), f = $("filt").value;
+  $("listhead").textContent = all.length ? `${n} of ${all.length} students ${n === 1 ? "is" : "are"} over the alert line` : "No students saved yet"; $("find").hidden = $("filt").hidden = !all.length;
+  $("exnote").hidden = !all.some(e => /^(ex|t)\d/.test(e.s.id)); $("exnote").textContent = all.some(e => /^t\d/.test(e.s.id)) ? "Test students are real, anonymous records from the UCI dataset that the model never saw during training, so comparing with their real results is a fair test." : "The example students are real, anonymous records from the public UCI dataset.";
+  const known = all.filter(e => e.s.actual != null);
+  $("realcard").hidden = !known.length;
+  if (known.length) {
+    const c = (a, al) => known.filter(e => !!e.s.actual === a && e.r.alert === al).length, tp = c(true, true), fn = c(true, false), fp = c(false, true), tn = c(false, false);
+    $("realnote").textContent = `${known.length} students have a real final grade (G3) in the data. Each box counts them.`;
+    $("realcm").innerHTML = `<span></span><span>Flagged</span><span>Not flagged</span><span>Really<br>failed</span><div class="lo"><b>${tp}</b>Caught</div><div class="hi"><b>${fn}</b>Missed</div><span>Really<br>passed</span><div class="watch"><b>${fp}</b>False alarm</div><div class="lo"><b>${tn}</b>Correctly clear</div>`;
+    $("realacc").textContent = `Right for ${tp + tn} of ${known.length} students (${pc((tp + tn) / known.length)}). It caught ${tp} of the ${tp + fn} who really failed${known.some(e => !/^t\d/.test(e.s.id)) ? ". Imported students the model was trained on will look better than they should; only unseen students give a fair test." : "."}`;
+  }
+  const shownList = all.filter(e => e.s.name.toLowerCase().includes(q) && (f === "all" || (f === "flag" ? e.r.alert : e.s.actual != null && !!e.s.actual !== e.r.alert)));
+  $("list").innerHTML = shownList.slice(0, MAXSHOW).map(({ s, r }) => { const t = Object.entries(r.shap).sort((a, b) => r.alert ? b[1] - a[1] : a[1] - b[1])[0][0], x = shownIndex(r), [, cls] = level(r.alert, Math.round(r.index));
+    const real = s.actual == null ? "" : ` · really ${s.actual ? "failed" : "passed"}${s.g3 != null ? ` (G3 ${s.g3})` : ""} <span class="${!!s.actual === r.alert ? "ok" : "bad"}">${!!s.actual === r.alert ? "✓ right" : r.alert ? "✗ false alarm" : "✗ missed"}</span>`;
+    return `<div class="st"><b class="score ${cls}">${x}</b><button class="open" data-o="${esc(s.id)}"><strong>${esc(s.name)}</strong><span class="soft">${r.alert ? "At risk" : "On track"} · ${s.s === "B" ? "start of term" : "after G1 and G2"} · mainly ${esc(lower(t))}: ${esc(shown(t, s.row[t]))}${real}</span></button><button class="x" data-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></div>`; }).join("")
+    + (shownList.length > MAXSHOW ? `<p class="soft">Showing the first ${MAXSHOW} of ${shownList.length}. Search or filter to narrow the list.</p>` : "")
+    || (all.length ? "<p>No match.</p>" : "<p>Check a student and tap Save, or load real students above. They will be listed here.</p>");
 }
-$("find").oninput = drawList;
+$("find").oninput = $("filt").onchange = drawList;
+const replaceAll = (list, msg) => { const before = state.students; state.students = list; keep(); drawList(); toast(msg, () => { state.students = before; keep(); drawList(); }); };
+// Scores a long list in small batches so the page stays responsive on a phone, then replaces the list.
+let busy = false;
+function addMany(list, msg) {
+  if (busy) return; busy = true; let i = 0;
+  const step = () => { const end = Math.min(list.length, i + 15); for (; i < end; i++) score(list[i]);
+    if (i < list.length) { toast(`Scoring students… ${i} of ${list.length}`); setTimeout(step, 0); } else { busy = false; replaceAll(list, msg); } };
+  step();
+}
+$("loadtest").onclick = () => addMany([...state.students.filter(s => !/^t\d/.test(s.id)), ...D.test.rows.map((row, i) => ({ id: "t" + i, name: "Test student " + (i + 1), s: state.is, row, actual: D.test.actual[i], g3: D.test.g3[i] }))], "Loaded 130 test students");
+$("clear").onclick = () => replaceAll([], "Removed all students");
+press($("iscen"), state.is || (state.is = "B"));
+$("iscen").onclick = e => { const b = e.target.closest("button"); if (b) { state.is = b.dataset.s; press($("iscen"), state.is); keep(); } };
+// Reads a UCI-format CSV (header row, ; or , separated, optional quotes). Rows with unknown values are skipped and counted.
+function importCSV(text, file) {
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter(l => l.trim()); if (lines.length < 2) return toast("The file has no student rows");
+  const sep = (lines[0].split(";").length >= lines[0].split(",").length) ? ";" : ",", cells = l => l.split(sep).map(c => c.trim().replace(/^"(.*)"$/, "$1"));
+  const head = cells(lines[0]), s = state.is, need = Object.keys(D.typical).filter(k => s === "A" || !["G1", "G2"].includes(k)), missing = need.filter(k => !head.includes(k));
+  if (missing.length) return toast(`Missing columns: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}`);
+  const base = file.replace(/\.[^.]+$/, ""), stamp = Date.now(); let bad = 0;
+  const list = lines.slice(1).map((l, i) => {
+    const raw = Object.fromEntries(cells(l).map((v, j) => [head[j], v])), row = {};
+    for (const k of Object.keys(D.typical)) {
+      if (!(k in raw)) { row[k] = D.typical[k]; continue; }
+      const v = raw[k], o = FIELD[k][1];
+      if (typeof D.typical[k] === "number") { const x = Number(v); if (v === "" || !Number.isFinite(x) || (Array.isArray(o) ? !o.some(e => e[0] === x) : x < o.min || x > o.max)) return null; row[k] = x; }
+      else { if (Array.isArray(o) && !o.some(e => String(e[0]) === v)) return null; row[k] = v; }
+    }
+    const g3 = "G3" in raw && raw.G3 !== "" && Number.isFinite(+raw.G3) ? +raw.G3 : null;
+    return { id: `c${stamp}-${i}`, name: raw.name || raw.id || `${base} row ${i + 1}`, s, row, ...(g3 == null ? {} : { actual: g3 < 10 ? 1 : 0, g3 }) };
+  }).filter(x => x || (bad++, false));
+  if (!list.length) return toast("No valid student rows found");
+  addMany([...state.students, ...list], `Imported ${list.length} students${bad ? `, skipped ${bad} with unknown values` : ""}`);
+}
+$("csv").onchange = e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => importCSV(String(rd.result), f.name); rd.onerror = () => toast("Could not read the file"); rd.readAsText(f); e.target.value = ""; };
 $("list").onclick = e => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.x) { const before = state.students; state.students = before.filter(s => s.id !== b.dataset.x); keep(); drawList(); toast("Removed", () => { state.students = before; keep(); drawList(); }); }
-  else { const s = state.students.find(s => s.id === b.dataset.o); state.row = { ...s.row }; state.s = s.s; state.name = $("name").value = s.name; drawForm(); drawResult(); location.hash = "check"; } };
+  else { const s = state.students.find(s => s.id === b.dataset.o); state.row = { ...s.row }; state.s = s.s; state.name = $("name").value = s.name; state.known = s.actual == null ? null : { a: s.actual, g3: s.g3 }; drawForm(); drawResult(); location.hash = "check"; } };
 let timer; function toast(t, undo) { const el = $("toast"); el.firstChild.textContent = t; el.lastChild.hidden = !undo; el.lastChild.onclick = () => { undo(); el.hidden = true; }; el.hidden = false; clearTimeout(timer); timer = setTimeout(() => el.hidden = true, 6000); }
 
 const S = D.summary, pc = v => Math.round(v * 100) + "%", f2 = v => v.toFixed(2);

@@ -52,7 +52,9 @@ for s in models: cases[s] = dict(zip(["p", "shap"], reference(s, X_te)))
 # Example students for the Class tab come from the public test set.
 pick = [int(np.argsort(cases["B"]["p"])[k]) for k in (-1, -9, 75, 40, 5)]
 data = {"models": models, "summary": {k: summary[k] for k in ("quality", "comparison", "alert", "importance", "rq1", "rq2")},
-        "examples": [cases["rows"][k] for k in pick], "typical": {c: (X_tr[c].mode()[0] if X_tr[c].dtype.kind not in "iuf" else int(X_tr[c].median())) for c in X}}
+        "examples": [cases["rows"][k] for k in pick],
+        # The 130 held-out test students with their real outcome, for the "Load test students" button.
+        "test": {"rows": cases["rows"], "actual": cases["actual"], "g3": df.loc[X_te.index, "G3"].tolist()}, "typical": {c: (X_tr[c].mode()[0] if X_tr[c].dtype.kind not in "iuf" else int(X_tr[c].median())) for c in X}}
 def slim(o):
     if isinstance(o, float): return float(f"{o:.9g}") if o != int(o) else int(o)
     if isinstance(o, dict): return {k: slim(v) for k, v in o.items()}
