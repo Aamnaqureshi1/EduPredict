@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>EduPredict risk checker</title>
+<meta name="claude:search" content="A phone app that estimates whether a secondary school student is at risk of failing, and shows why. Enter a student's details, see a risk index against an alert line, the SHAP reasons behind it and points to discuss, save students to a list, and read the model results. Deep green header with a scale. Also: early warning system, student performance predictor, explainable machine learning demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1614);--ink:light-dark(#10201c,#e9f1ee);--soft:light-dark(#50625d,#a3b5af);--line:light-dark(#d5dfdb,#2a3b36);--fill:light-dark(#eef4f1,#172622);--brand:#00463c;--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#0c1614);--up:light-dark(#e2523b,#ff7f6b);--down:light-dark(#0b8571,#2fae97)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:76px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #ff6f59;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}h2{font-size:22px;line-height:1.2;letter-spacing:-.01em}h3{font-size:16px}
+.wrap{max-width:760px;margin:auto;padding-inline:18px}.soft{color:var(--soft);font-size:14px}
+.band{background:var(--brand);color:#e6f5c8}.band .soft{color:#b9d3c4}
+.band .wrap{padding-block:18px 20px}
+#verdict{position:sticky;top:0;z-index:3}#verdict .wrap{display:grid;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px}.top b{font-size:44px;line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.scale{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#2a7566 50%,#ff6f59 50%)}
+.scale i{position:absolute;top:-6px;width:8px;height:28px;margin-left:-4px;border-radius:4px;background:#fff;box-shadow:0 0 0 3px #00463c;transition:left .25s}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;color:#b9d3c4}.ends :last-child{text-align:right}
+section{padding-block:24px;border-bottom:1px solid var(--line);display:grid;gap:14px}section:last-child{border:0}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;min-height:42px;padding:4px 6px;font-size:15px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--act);color:var(--onact);font-weight:600}
+.why{display:grid;gap:12px}.why div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.why span:nth-child(2){font-variant-numeric:tabular-nums;color:var(--soft)}
+.bar{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:var(--c);width:var(--w);min-width:3px}
+.f{display:grid;gap:6px}.f>label,.f>span{font-size:15px}.f.row{grid-template-columns:minmax(0,1fr) minmax(130px,46%);align-items:center;gap:12px}
+select,input[type=text]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.step{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;text-align:center;background:var(--fill);border-radius:10px}
+.step button{border:0;background:none;min-height:46px;font-size:22px}.step output{font-weight:600;font-variant-numeric:tabular-nums}
+details{border-bottom:1px solid var(--line)}summary{min-height:54px;display:flex;align-items:center;justify-content:space-between;font-weight:600;font-size:17px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open] summary::after{transform:rotate(225deg)}
+details>div{display:grid;gap:16px;padding-bottom:22px}
+.main{border:0;background:var(--act);color:var(--onact);border-radius:12px;min-height:50px;padding:0 20px;font-weight:600}.plain{border:1px solid var(--line);background:none;border-radius:12px;min-height:46px;padding:0 16px}
+.save{display:grid;grid-template-columns:1fr auto;gap:10px}
+ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.st{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.st>b{font-size:26px;font-variant-numeric:tabular-nums}.st .open{grid-column:2;text-align:left;border:0;background:none;padding:12px 0;min-height:64px}.st .open strong{display:block}
+.st .x{border:0;background:none;min-width:44px;min-height:44px;color:var(--soft);font-size:14px}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:420px}.dots i{aspect-ratio:1;border-radius:50%;background:#e6f5c8}.dots .miss{background:none;border:3px solid #ff6f59}
+.cmp{display:grid;gap:14px}.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;gap:3px 8px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.big b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:4;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{flex:1;max-width:220px;text-align:center;padding:19px 4px 17px;text-decoration:none;color:var(--soft);font-size:15px;border-top:3px solid transparent;margin-top:-1px}nav a[aria-current=page]{color:var(--ink);font-weight:600;border-color:#ff6f59}
+#toast{position:fixed;left:16px;right:16px;bottom:88px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;min-height:48px;z-index:5}#toast button{border:0;background:none;min-height:44px;padding:0 12px;font-weight:600}
+[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<main id="check">
+ <div class="band" id="verdict"><div class="wrap" aria-live="polite">
+  <div class="top"><div><p class="soft" id="who">New student</p><h2 id="say"></h2></div><b id="idx"></b></div>
+  <div class="scale"><i id="pin"></i></div><div class="ends"><span>0 low</span><span>50 alert line</span><span>100 high</span></div>
+ </div></div>
+ <div class="wrap">
+  <section><h2>When are you checking?</h2><div class="seg" id="scen"><button data-s="B">Start of term, no grades</button><button data-s="A">After G1 and G2</button></div><p class="soft" id="modelnote"></p></section>
+  <section><h2>Why this result</h2><div class="why" id="why"></div><p class="soft" id="unit"></p></section>
+  <section id="talk"><h2>Worth discussing</h2><ul id="tips"></ul><p class="soft">These come from patterns in the data. They are starting points for a conversation, not proven causes.</p></section>
+  <section><h2>Student details</h2><div id="form"></div><button class="plain" id="reset">Reset to a typical student</button></section>
+  <section><h2>Keep this student</h2><div class="save"><input type="text" id="name" aria-label="Student name or code" placeholder="Name or code" maxlength="60" autocomplete="off"><button class="main" id="save">Save</button></div><p class="soft">Saved only on this phone.</p></section>
+ </div>
+</main>
+<main id="students" hidden>
+ <div class="band"><div class="wrap"><h1 id="listhead"></h1><p class="soft">Highest risk first. Each score uses the check it was saved with.</p></div></div>
+ <div class="wrap"><section><input type="text" id="find" aria-label="Search students" placeholder="Search students"><div id="list"></div><p class="soft" id="exnote">The example students are real, anonymous records from the public UCI dataset.</p></section></div>
+</main>
+<main id="results" hidden>
+ <div class="band"><div class="wrap" style="display:grid;gap:16px"><h1 id="rh"></h1><div class="dots" id="dots" role="img"></div><p class="soft" id="rs"></p></div></div>
+ <div class="wrap">
+  <section><h2>Two checks, tested on 130 unseen students</h2><div class="seg" id="rscen"><button data-s="B">Start of term</button><button data-s="A">After G1 and G2</button></div><div class="big" id="big"></div></section>
+  <section><h2>Models compared</h2><div class="cmp" id="cmp"></div><p class="soft">F1-score for the at-risk class at the standard 0.5 cut-off. The app uses the model with the best cross-validated F1.</p></section>
+  <section><h2>What drives the prediction</h2><div class="why" id="imp"></div><p class="soft">Average size of each attribute's SHAP value on the test students.</p></section>
+  <section><h2>Answers to the research questions</h2><h3>Can non-academic attributes predict failure?</h3><p id="q1"></p><h3>Do ensembles beat the linear baseline?</h3><p id="q2"></p><h3>Which attributes matter most?</h3><p id="q3"></p></section>
+  <section><h2>Limits</h2><p>The model learned from 649 students at two Portuguese schools, so it may not hold elsewhere. The index is a ranking score, not a probability of failing. Use it to decide whom to talk to first, never as the only basis for a decision about a student.</p><p class="soft">EduPredict, Data Science course project. Aamna Qureshi (FA23-BCS-002) and Hira Khurshid (FA23-BCS-038). Data: Cortez and Silva (2008), UCI Machine Learning Repository.</p></section>
+ </div>
+</main>
+<nav><a href="#check">Check</a><a href="#students">Students</a><a href="#results">Results</a></nav>
+<div id="toast" role="status" hidden><span></span><button>Undo</button></div>
+<script id="engine">
+// Runs the trained scikit-learn / XGBoost trees and exact TreeSHAP (Lundberg, path-dependent) on the phone.
+const Engine = {
+  encode(m, row) { return m.inputs.map(([c, mean, scale, cat]) => Math.fround(((cat === null ? +row[c] : row[c] === cat ? 1 : 0) - mean) / scale)); },
+  extend(p, z, o, d) {
+    const l = p.length; p.push({ d, z, o, w: l ? 0 : 1 });
+    for (let i = l - 1; i >= 0; i--) { p[i + 1].w += o * p[i].w * (i + 1) / (l + 1); p[i].w = z * p[i].w * (l - i) / (l + 1); }
+  },
+  unwind(p, i) {
+    const l = p.length - 1, { z, o } = p[i]; let n = p[l].w;
+    for (let j = l - 1; j >= 0; j--) {
+      if (o) { const t = p[j].w; p[j].w = n * (l + 1) / ((j + 1) * o); n = t - p[j].w * z * (l - j) / (l + 1); }
+      else p[j].w = p[j].w * (l + 1) / (z * (l - j));
+    }
+    for (let j = i; j < l; j++) { p[j].d = p[j + 1].d; p[j].z = p[j + 1].z; p[j].o = p[j + 1].o; }
+    p.pop(); return p;
+  },
+  tree(t, x, phi) {
+    const go = (j, path, z, o, d) => {
+      const p = path.map(e => ({ ...e })); this.extend(p, z, o, d);
+      if (t.l[j] < 0) {
+        for (let i = 1; i < p.length; i++) { const s = this.unwind(p.map(e => ({ ...e })), i).reduce((a, e) => a + e.w, 0); phi[p[i].d] += s * (p[i].o - p[i].z) * t.v[j]; }
+        return o_leaf(j);
+      }
+      const f = t.f[j], left = x[f] <= t.t[j], hot = left ? t.l[j] : t.r[j], cold = left ? t.r[j] : t.l[j];
+      let iz = 1, io = 1; const k = p.findIndex((e, i) => i && e.d === f);
+      if (k > 0) { iz = p[k].z; io = p[k].o; this.unwind(p, k); }
+      go(hot, p, iz * t.w[hot] / t.w[j], io, f); go(cold, p, iz * t.w[cold] / t.w[j], 0, f);
+    };
+    const o_leaf = () => {}; go(0, [], 1, 1, -1);
+    let j = 0; while (t.l[j] >= 0) j = x[t.f[j]] <= t.t[j] ? t.l[j] : t.r[j];
+    return t.v[j];
+  },
+  run(m, row) {
+    const x = this.encode(m, row), phi = new Array(x.length).fill(0); let s = m.offset;
+    for (const t of m.trees) s += this.tree(t, x, phi);
+    const p = m.kind === "rf" ? s : 1 / (1 + Math.exp(-s)), shap = {};
+    m.inputs.forEach(([c], i) => shap[c] = (shap[c] || 0) + phi[i]);
+    const lg = v => { v = Math.min(1 - 1e-9, Math.max(1e-9, v)); return Math.log(v / (1 - v)); };
+    // Risk index: the model score shifted in log-odds so that the alert threshold sits at 50.
+    return { p, shap, index: 100 / (1 + Math.exp(lg(m.threshold) - lg(p))), alert: p >= m.threshold };
+  }
+};
+</script>
+<script>
+{
+const D = /*DATA*/null, $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const YN = [["no", "No"], ["yes", "Yes"]], S5 = [1, 2, 3, 4, 5].map(v => [v, v]), EDU = [[0, "None"], [1, "Primary (4th grade)"], [2, "5th to 9th grade"], [3, "Secondary"], [4, "Higher education"]];
+const JOB = [["teacher", "Teacher"], ["health", "Health care"], ["services", "Civil services"], ["at_home", "At home"], ["other", "Other"]];
+// key: [label, options | {min,max}, short label used in explanations]
+const GROUPS = [
+ ["Grades so far", { G1: ["First period grade, G1 (0 to 20)", { min: 0, max: 20 }], G2: ["Second period grade, G2 (0 to 20)", { min: 0, max: 20 }] }],
+ ["Study and school", { failures: ["Past class failures", [[0, 0], [1, 1], [2, 2], [3, "3+"]]], studytime: ["Weekly study time", [[1, "Under 2 h"], [2, "2 to 5 h"], [3, "5 to 10 h"], [4, "Over 10 h"]]], absences: ["Absences", { min: 0, max: 93 }], higher: ["Wants higher education", YN], schoolsup: ["Extra school support", YN], paid: ["Paid extra classes", YN], activities: ["Extra-curricular activities", YN], nursery: ["Attended nursery school", YN], school: ["School", [["GP", "Gabriel Pereira"], ["MS", "Mousinho da Silveira"]]], reason: ["Reason for choosing school", [["course", "Course"], ["home", "Close to home"], ["reputation", "Reputation"], ["other", "Other"]]], traveltime: ["Travel time to school", [[1, "Under 15 min"], [2, "15 to 30 min"], [3, "30 min to 1 h"], [4, "Over 1 h"]]] }],
+ ["Life outside school", { goout: ["Goes out with friends (1 rarely, 5 a lot)", S5], freetime: ["Free time (1 little, 5 a lot)", S5], Dalc: ["Workday alcohol (1 very low, 5 very high)", S5], Walc: ["Weekend alcohol (1 very low, 5 very high)", S5], health: ["Health (1 very poor, 5 very good)", S5], romantic: ["In a relationship", YN], internet: ["Internet at home", YN] }],
+ ["Student and family", { age: ["Age", { min: 15, max: 22 }], sex: ["Sex", [["F", "Female"], ["M", "Male"]]], address: ["Home area", [["U", "Urban"], ["R", "Rural"]]], famsize: ["Family size", [["LE3", "Up to 3"], ["GT3", "Over 3"]]], Pstatus: ["Parents live", [["T", "Together"], ["A", "Apart"]]], famrel: ["Family relationships (1 very bad, 5 excellent)", S5], famsup: ["Family help with studies", YN], guardian: ["Guardian", [["mother", "Mother"], ["father", "Father"], ["other", "Other"]]], Medu: ["Mother's education", EDU], Fedu: ["Father's education", EDU], Mjob: ["Mother's job", JOB], Fjob: ["Father's job", JOB] }]];
+const FIELD = Object.assign({}, ...GROUPS.map(g => g[1])), short = k => FIELD[k][0].replace(/ \(.*\)/, "");
+const shown = (k, v) => { const o = FIELD[k][1]; return Array.isArray(o) ? (o.find(e => e[0] == v) || [, v])[1] : v; };
+const TIPS = { studytime: "Weekly study time is short. Agree on a realistic plan with fixed hours.", absences: "Ask what is behind the absences and how to catch up on missed work.", failures: "Past failures weigh heavily. Offer revision of the topics that were failed.", goout: "Going out often may be crowding out study time.", Walc: "Weekend alcohol use may need a wellbeing conversation.", Dalc: "Workday alcohol use may need a wellbeing conversation.", higher: "Talk about goals after school and what they need.", G1: "The first period grade is a warning. Review the weak topics.", G2: "The second period grade is a warning. Arrange support before the final exam.", famrel: "Check whether things at home are making study harder.", health: "Ask whether health is getting in the way of school.", internet: "Offer offline material or access to the school's computers.", famsup: "Look at who can help with study outside school.", traveltime: "Long travel may be cutting into study time." };
+
+const KEY = "edupredict.v1"; let state = { row: { ...D.typical }, s: "B", name: "", rs: "B", open: [1], students: D.examples.map((row, i) => ({ id: "ex" + i, name: "Example student " + (i + 1), s: "B", row })) };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+const bars = (el, items, unit) => { const max = Math.max(...items.map(i => Math.abs(i.v))) || 1; el.innerHTML = items.map(i => `<div><span>${esc(i.t)}</span><span>${esc(unit(i.v))}</span><span class="bar" style="--w:${Math.abs(i.v) / max * 100}%;--c:var(--${i.v > 0 ? i.c || "up" : "down"})"></span></div>`).join(""); };
+const press = (el, v) => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === String(v)));
+
+function drawForm() {
+  $("form").innerHTML = GROUPS.map(([g, fs], i) => i === 0 && state.s === "B" ? "" : `<details data-i="${i}" ${i === 0 || state.open.includes(i) ? "open" : ""}><summary>${g}</summary><div>${Object.entries(fs).map(([k, [label, o]]) => {
+    const v = state.row[k];
+    if (!Array.isArray(o)) return `<div class="f row"><span>${label}</span><div class="step"><button data-k="${k}" data-d="-1" aria-label="Decrease ${label}">−</button><output id="o-${k}">${v}</output><button data-k="${k}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`;
+    if (o === YN) return `<div class="f row"><span>${label}</span><div class="seg" data-k="${k}">${o.map(e => `<button data-s="${e[0]}" aria-pressed="${e[0] == v}">${e[1]}</button>`).join("")}</div></div>`;
+    if (o === S5 || o.length < 3 || k === "failures") return `<div class="f"><span>${label}</span><div class="seg" data-k="${k}">${o.map(e => `<button data-s="${e[0]}" aria-pressed="${e[0] == v}">${e[1]}</button>`).join("")}</div></div>`;
+    return `<div class="f"><label for="i-${k}">${label}</label><select id="i-${k}" data-k="${k}">${o.map(e => `<option value="${e[0]}" ${e[0] == v ? "selected" : ""}>${e[1]}</option>`).join("")}</select></div>`;
+  }).join("")}</div></details>`).join("");
+  $("form").querySelectorAll("details").forEach(d => d.ontoggle = () => { const i = +d.dataset.i; state.open = state.open.filter(x => x !== i).concat(d.open ? i : []); keep(); });
+}
+function drawResult() {
+  const m = D.models[state.s], r = Engine.run(m, state.row), n = Math.round(r.index), shownIdx = r.alert ? Math.max(50, n) : Math.min(49, n);
+  $("idx").textContent = shownIdx; $("pin").style.left = Math.min(98.5, Math.max(1.5, r.index)) + "%";
+  $("say").textContent = r.alert ? (n >= 75 ? "High risk: act now" : "At risk: check in soon") : (n >= 30 ? "Below the alert line" : "Low risk"); $("who").textContent = state.name || "New student";
+  $("modelnote").textContent = `Uses the ${m.name} model${state.s === "B" ? ", which never sees any grade." : ", which also reads both period grades."}`;
+  const top = Object.entries(r.shap).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 7);
+  bars($("why"), top.map(([k, v]) => ({ t: `${short(k)}: ${shown(k, state.row[k])}`, v })), v => (v > 0 ? "raises risk +" : "lowers risk −") + (m.kind === "rf" ? (Math.abs(v) * 100).toFixed(1) : Math.abs(v).toFixed(2)));
+  $("unit").textContent = `SHAP values, in ${m.kind === "rf" ? "points of the model's 0 to 100 score" : "log-odds"}, compared with the average student.`;
+  const raise = Object.entries(r.shap).filter(([k, v]) => v > 0 && TIPS[k]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $("talk").hidden = !r.alert || !raise.length; $("tips").innerHTML = raise.map(([k]) => `<li>${TIPS[k]}</li>`).join("");
+  press($("scen"), state.s); keep();
+}
+const set = (k, v) => { state.row[k] = typeof D.typical[k] === "number" ? +v : v; drawResult(); };
+$("form").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.d) { const k = b.dataset.k, o = FIELD[k][1], v = Math.min(o.max, Math.max(o.min, state.row[k] + +b.dataset.d)); $("o-" + k).textContent = v; set(k, v); }
+  else { const g = b.closest(".seg"); press(g, b.dataset.s); set(g.dataset.k, b.dataset.s); }
+});
+$("form").addEventListener("change", e => e.target.dataset.k && set(e.target.dataset.k, e.target.value));
+$("scen").onclick = e => { const s = e.target.dataset.s; if (s) { state.s = s; drawForm(); drawResult(); } };
+$("reset").onclick = () => { const old = { row: state.row, name: state.name }; state.row = { ...D.typical }; state.name = $("name").value = ""; drawForm(); drawResult(); toast("Details reset", () => { Object.assign(state, old); $("name").value = state.name; drawForm(); drawResult(); }); };
+$("name").oninput = e => { state.name = e.target.value; $("who").textContent = state.name || "New student"; keep(); };
+$("save").onclick = () => {
+  const name = $("name").value.trim(); if (!name) { $("name").focus(); return toast("Enter a name or code first"); }
+  const before = state.students, item = { id: "s" + Date.now(), name, s: state.s, row: { ...state.row } }, i = before.findIndex(s => s.name === name);
+  state.students = i < 0 ? [...before, item] : before.map((s, j) => j === i ? { ...item, id: s.id } : s); keep(); drawList();
+  toast(i < 0 ? `Saved ${name}` : `Updated ${name}`, () => { state.students = before; keep(); drawList(); });
+};
+function drawList() {
+  const all = state.students.map(s => ({ ...s, r: Engine.run(D.models[s.s], s.row) })).sort((a, b) => b.r.index - a.r.index), n = all.filter(s => s.r.alert).length, q = $("find").value.trim().toLowerCase();
+  $("listhead").textContent = all.length ? `${n} of ${all.length} students ${n === 1 ? "is" : "are"} over the alert line` : "No students saved yet"; $("find").hidden = !all.length; $("exnote").hidden = !all.some(s => s.id.startsWith("ex"));
+  $("list").innerHTML = all.filter(s => s.name.toLowerCase().includes(q)).map(s => { const t = Object.entries(s.r.shap).sort((a, b) => s.r.alert ? b[1] - a[1] : a[1] - b[1])[0][0], x = Math.round(s.r.index);
+    return `<div class="st"><b style="color:var(--${s.r.alert ? "up" : "down"})">${s.r.alert ? Math.max(50, x) : Math.min(49, x)}</b><button class="open" data-o="${esc(s.id)}"><strong>${esc(s.name)}</strong><span class="soft">${s.r.alert ? "At risk" : "On track"}, mainly ${esc(short(t).toLowerCase())}: ${esc(shown(t, s.row[t]))}</span></button><button class="x" data-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></div>`; }).join("") || (all.length ? "<p>No match.</p>" : "<p>Check a student and tap Save. They will be listed here.</p>");
+}
+$("find").oninput = drawList;
+$("list").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.x) { const before = state.students; state.students = before.filter(s => s.id !== b.dataset.x); keep(); drawList(); toast("Removed", () => { state.students = before; keep(); drawList(); }); }
+  else { const s = state.students.find(s => s.id === b.dataset.o); state.row = { ...s.row }; state.s = s.s; state.name = $("name").value = s.name; drawForm(); drawResult(); location.hash = "check"; } };
+let timer; function toast(t, undo) { const el = $("toast"); el.firstChild.textContent = t; el.lastChild.hidden = !undo; el.lastChild.onclick = () => { undo(); el.hidden = true; }; el.hidden = false; clearTimeout(timer); timer = setTimeout(() => el.hidden = true, 6000); }
+
+const S = D.summary, pc = v => Math.round(v * 100) + "%", f2 = v => v.toFixed(2);
+function drawResults() {
+  const s = state.rs, a = S.alert.find(r => r.scenario === s), pos = a.tp + a.fn, neg = a.tn + a.fp; press($("rscen"), s);
+  $("rh").textContent = `It catches ${a.tp} of ${pos} at\u2011risk students${s === "B" ? " before any grade exists" : " once two grades are in"}`;
+  $("dots").innerHTML = Array.from({ length: pos }, (_, i) => `<i class="${i < a.tp ? "" : "miss"}"></i>`).join(""); $("dots").setAttribute("aria-label", `${a.tp} caught, ${a.fn} missed`);
+  $("rs").textContent = `Filled: caught. Outlined: missed. The cost is ${a.fp} false alarms among ${neg} students who passed.`;
+  $("big").innerHTML = [["Recall", pc(a.recall)], ["Precision", pc(a.precision)], ["ROC-AUC", f2(a.roc_auc)]].map(([t, v]) => `<div><b>${v}</b><span class="soft">${t}</span></div>`).join("");
+  $("cmp").innerHTML = S.comparison.filter(r => r.scenario === s).map(r => `<div><strong>${r.model}${r.model === a.model ? " (used in app)" : ""}</strong><span></span>${[["Cross-validation", r.cv_f1, "down"], ["Test set", r.f1, "up"]].map(([t, v, c]) => `<span>${t}</span><span>${f2(v)}</span><span class="bar" style="--w:${v * 100}%;--c:var(--${c})"></span>`).join("")}</div>`).join("");
+  bars($("imp"), Object.entries(S.importance[s]).slice(0, 8).map(([k, v]) => ({ t: short(k), v, c: "down" })), v => s === "B" ? (v * 100).toFixed(1) : f2(v));
+}
+$("rscen").onclick = e => { if (e.target.dataset.s) { state.rs = e.target.dataset.s; keep(); drawResults(); } };
+{ const q = S.rq1, sig = S.rq2.filter(r => r.p_value < .05 / S.rq2.length).length, raw = S.rq2.filter(r => r.p_value < .05).length, nm = o => Object.keys(o).slice(0, 4).map(k => short(k).toLowerCase()).join(", ");
+  $("q1").textContent = `Partly. Without any grades the model reaches a cross-validated ROC-AUC of ${f2(q.B_auc)}. Taking out past failures as well lowers it to ${f2(q.B_no_failures_auc)}, still well above chance (0.50).`;
+  $("q2").textContent = `Not clearly. They score higher in cross-validation, but only ${raw} of ${S.rq2.length} comparisons pass p < 0.05, and ${sig || "none"} after correcting for multiple tests.`;
+  $("q3").textContent = `At the start of term: ${nm(S.importance.B)}. Once grades exist: ${nm(S.importance.A)}.`; }
+
+function route() { const h = ["check", "students", "results"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "check"; for (const m of document.querySelectorAll("main")) m.hidden = m.id !== h; document.querySelectorAll("nav a").forEach(a => a.hash === "#" + h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); scrollTo(0, 0); }
+addEventListener("hashchange", route);
+function start(d) { if (d && d.row) state = d; $("name").value = state.name; drawForm(); drawResult(); drawList(); drawResults(); route(); }
+const hot = window.claude?.hot; hot?.snapshot?.(() => state); hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>

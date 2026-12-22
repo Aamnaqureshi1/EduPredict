@@ -1,0 +1,34 @@
+attribute,description,type,unique,missing,values
+school,Student's school (GP or MS),str,2,0,"GP, MS"
+sex,Sex (F or M),str,2,0,"F, M"
+age,Age in years,int64,8,0,15 to 22
+address,Home address: urban (U) or rural (R),str,2,0,"R, U"
+famsize,"Family size: 3 or fewer (LE3), more than 3 (GT3)",str,2,0,"GT3, LE3"
+Pstatus,Parents living together (T) or apart (A),str,2,0,"A, T"
+Medu,"Mother's education, 0 none to 4 higher",int64,5,0,"0, 1, 2, 3, 4"
+Fedu,"Father's education, 0 none to 4 higher",int64,5,0,"0, 1, 2, 3, 4"
+Mjob,Mother's job,str,5,0,"at_home, health, other, services, teacher"
+Fjob,Father's job,str,5,0,"at_home, health, other, services, teacher"
+reason,Reason for choosing the school,str,4,0,"course, home, other, reputation"
+guardian,Student's guardian,str,3,0,"father, mother, other"
+traveltime,"Home to school travel time, 1 (<15 min) to 4 (>1 h)",int64,4,0,"1, 2, 3, 4"
+studytime,"Weekly study time, 1 (<2 h) to 4 (>10 h)",int64,4,0,"1, 2, 3, 4"
+failures,"Past class failures, 0 to 3",int64,4,0,"0, 1, 2, 3"
+schoolsup,Extra school support,str,2,0,"no, yes"
+famsup,Family educational support,str,2,0,"no, yes"
+paid,Extra paid classes,str,2,0,"no, yes"
+activities,Extra-curricular activities,str,2,0,"no, yes"
+nursery,Attended nursery school,str,2,0,"no, yes"
+higher,Wants higher education,str,2,0,"no, yes"
+internet,Internet access at home,str,2,0,"no, yes"
+romantic,In a romantic relationship,str,2,0,"no, yes"
+famrel,"Family relationship quality, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+freetime,"Free time after school, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+goout,"Going out with friends, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+Dalc,"Workday alcohol consumption, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+Walc,"Weekend alcohol consumption, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+health,"Current health, 1 to 5",int64,5,0,"1, 2, 3, 4, 5"
+absences,Number of school absences,int64,24,0,0 to 32
+G1,"First period grade, 0 to 20",int64,17,0,0 to 19
+G2,"Second period grade, 0 to 20",int64,16,0,0 to 19
+G3,"Final grade, 0 to 20 (target source)",int64,17,0,0 to 19

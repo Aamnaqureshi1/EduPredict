@@ -1,0 +1,4 @@
+__pycache__/
+android/build/
+*.keystore
+outputs/app_test_cases.json
